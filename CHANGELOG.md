@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.1.179 — WoW Forever Compatibility Update (unreleased)
+## v0.1.179 — WoW Forever Compatibility Update — 8 December 2026
+
+[Download v0.1.179 on CurseForge](https://www.curseforge.com/wow/addons/merchants-favour-optimiser/files/10131618).
 
 - Verified 30 Waylaid Crate IDs and material quantities against Forever 1.60.1.71309. Added all eight Artisan crates to rankings and the planner with their standard 20 or 40 Favour turn-in rewards.
 - Added stable item IDs for Copper Modulator, Iron Strut and Gold Power Core so they can be scanned before the item-name cache loads.

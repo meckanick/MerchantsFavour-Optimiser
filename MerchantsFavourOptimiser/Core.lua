@@ -106,8 +106,8 @@ knownIDs = {
  ['Soul Dust']=11083, ['Greater Astral Essence']=11082, ['Small Glowing Shard']=11138, ['Large Glowing Shard']=11139,
  ['Vision Dust']=11137, ['Greater Mystic Essence']=11135, ['Small Radiant Shard']=11177, ['Large Radiant Shard']=11178,
  ['Cured Light Hide']=4231, ['Bolt of Linen Cloth']=2996, ['Bolt of Mageweave']=4339,
- ['Handful of Copper Bolts']=4359, ['Copper Tube']=4361, ['Bronze Tube']=4371, ['Whirring Bronze Gizmo']=4375, ['Bronze Framework']=4382,
- ['Mithril Tube']=10559, ['Unstable Trigger']=10560, ['Mithril Casing']=10561,
+ ['Handful of Copper Bolts']=4359, ['Copper Tube']=4361, ['Copper Modulator']=4363, ['Bronze Tube']=4371, ['Whirring Bronze Gizmo']=4375, ['Bronze Framework']=4382,
+ ['Gold Power Core']=10558, ['Iron Strut']=4387, ['Mithril Tube']=10559, ['Unstable Trigger']=10560, ['Mithril Casing']=10561,
  ['Cured Heavy Hide']=4236,
  ['Bolt of Woolen Cloth']=2997, ['Bolt of Silk Cloth']=4305, ['Cured Medium Hide']=4233,
  ['Golden Sansam']=13464, ['Sungrass']=8838, ['Blindweed']=8839, ['Ghost Mushroom']=8845, ['Gromsblood']=8846,
@@ -566,7 +566,7 @@ for i=1,#rows do
     GameTooltip:AddLine("Favour Awarded: "..tostring(r.crate.favour or "?"),1,1,1)
     GameTooltip:AddLine("Net Cost per Favour: "..money(r.rate),1,.82,.2)
     if r.crate.turnInCopper then
-      GameTooltip:AddLine("Turn-In Money Is Beta-Reported, Not Yet Verified In-Game.",.7,.7,.7,true)
+      GameTooltip:AddLine("Uses the Standard Sealed-Crate Coin Reward.",.7,.7,.7,true)
     end
     GameTooltip:Show()
   end)
@@ -695,7 +695,7 @@ end
 local plannerWarning=planner:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
 plannerWarning:SetPoint("BOTTOMLEFT",12,40);plannerWarning:SetWidth(810)
 plannerWarning:SetJustifyH("LEFT")
-plannerWarning:SetText("AH Prices Are Estimates; Turn-In Money Is Beta-Reported.")
+plannerWarning:SetText("AH Prices Are Estimates. Uses Standard Turn-In Coin Rewards.")
 local plannerShop=CreateFrame("Button",nil,planner)
 plannerShop:SetSize(165,24);plannerShop:SetPoint("BOTTOMRIGHT",-12,9)
 plannerShop:SetText("Shop Planned Items");SkinWoodButton(plannerShop)
@@ -815,8 +815,8 @@ planFavour=function(inventoryFresh)
   end
   plannerShopping={items=bestShopping,details=bestDetails,required=fullDemand}
   plannerWarning:SetText(MFO_DB.useOwned and
-    "Owned Items Counted Once; Mixed-Stock Optimisation Is an Estimate. Coin Rewards Are Beta-Reported." or
-    "Minimum Net Cost at Current Prices; Turn-In Coin Rewards Are Beta-Reported.")
+    "Owned Items Counted Once. Mixed-Stock Optimisation Is an Estimate." or
+    "Minimum Net Cost at Current Prices. Uses Standard Turn-In Coin Rewards.")
 end
 targetInput:SetScript("OnTextChanged",function(self,userInput)if userInput then planFavour() end end)
 targetInput:SetScript("OnEnterPressed",function(self)self:ClearFocus();planFavour()end)

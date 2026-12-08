@@ -1,9 +1,9 @@
 -- MFO v0.1.179: optional, read-only Syndicator bank counts.
--- Validated against the public API shipped by Syndicator 288 (Forever 16001).
+-- Validated against the public API shipped by Syndicator 288 and 294 (Forever 16001).
 -- Never count other characters, mail, auctions, guilds or warband storage as owned.
 MFO_InventoryProvider = {}
 local P = MFO_InventoryProvider
-local cached,cacheSecond={},nil
+local cached,cacheSecond,cacheCharacter={}
 local function valid(n)
  return type(n)=="number" and n==n and n>=0 and n<math.huge
    and n==math.floor(n) and n<=2147483647
@@ -16,7 +16,7 @@ function P.Mode(settings)
 end
 function P.ResetCache()
  for id in pairs(cached) do cached[id]=nil end
- cacheSecond=nil
+ cacheSecond,cacheCharacter=nil,nil
 end
 local function apiReady()
  local s=_G and _G.Syndicator
@@ -39,14 +39,20 @@ function P.IsAvailable()
 end
 function P.SyndicatorBank(itemID)
  if not valid(itemID) or itemID==0 then return nil end
- -- Limit the cache to one second; do not return stale data after a new AH or bag event.
+ local api,current=apiReady()
+ if not api then
+  P.ResetCache()
+  return nil
+ end
+ -- Reuse results only while the current character's data is ready.
  local second=type(time)=="function" and time() or nil
- if second~=cacheSecond then P.ResetCache();cacheSecond=second end
+ if second==nil or second~=cacheSecond or current~=cacheCharacter then
+  P.ResetCache()
+  cacheSecond,cacheCharacter=second,current
+ end
  if cached[itemID]~=nil then
   return cached[itemID].found and cached[itemID].count or nil
  end
- local api,current=apiReady()
- if not api then return nil end
  local ok,info=pcall(api.GetInventoryInfoByItemID,itemID)
  if not ok or type(info)~="table" or type(info.characters)~="table" then return nil end
  for _,entry in ipairs(info.characters) do

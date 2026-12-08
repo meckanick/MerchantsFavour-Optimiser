@@ -11,7 +11,7 @@ to complete. The compact summary shows the number of items priced and missing.
 Hover the summary to see names and IDs of items without usable auction prices.
 Prices and the last successful scan time are saved between sessions.
 
-22 visible crates (30 definitions; eight unverified Artisan crates hidden).
+30 visible crates, including all eight Artisan crates.
 Compare crate purchase costs, material bundles, total costs, and net gold per Favour.
 The inline Favour Planner accepts a target, allows economical overfill, and
 provides Shop Planned Items for adding aggregate quantities to MFO's shopping list.
@@ -19,7 +19,7 @@ Shop buttons add crate/material quantities; purchases remain manual.
 Use Owned accounts for bags and a saved bank snapshot (refresh by visiting bank).
 Minimap: left-click toggles, right-click refreshes, drag to reposition.
 
-Net C/F subtracts beta-reported turn-in coin rewards. Hover a Net C/F
+Net C/F subtracts standard sealed-crate turn-in coin rewards. Hover a Net C/F
 value for its full calculation. Missing prices are not treated as zero.
 Refresh recalculates using stored prices; it does not scan the AH.
 

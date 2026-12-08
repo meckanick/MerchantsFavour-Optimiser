@@ -12,32 +12,29 @@ local function equal(actual, expected, message)
 end
 
 equal(#MFO_DATA, 30, "there must be exactly 30 crate definitions")
--- Artisan definitions are retained for future verification but hidden in the UI.
-local visibleCount, artisanCount = 0, 0
-for _, crate in ipairs(MFO_DATA) do
-  if crate.name:find("Artisan", 1, true) then
-    artisanCount = artisanCount + 1
-    check(crate.favour == nil, crate.name .. " must not invent an Artisan reward")
-  else
-    visibleCount = visibleCount + 1
-  end
-end
-equal(artisanCount, 8, "eight unconfirmed Artisan definitions must be retained")
-equal(visibleCount, 22, "exactly 22 confirmed-tier crates should remain visible")
+local expectedArtisanFavour = {
+  [248695]=20, [248696]=20, [248697]=20, [248698]=20, [248699]=20,
+  [248711]=40, [248712]=40, [248713]=40,
+}
 local expectedCoin = {
   Apprentice = {[5] = 250, [10] = 500},
   Journeyman = {[10] = 500, [20] = 1000},
   Expert = {[15] = 750, [30] = 1500},
+  Artisan = {[20] = 1000, [40] = 2000},
 }
+local artisanCount = 0
 for _, c in ipairs(MFO_DATA) do
-  if c.name:find("Artisan", 1, true) then
-    equal(c.turnInCopper, nil, "Artisan coin rewards must remain unverified")
-  else
-    local tier = c.name:match("Apprentice") or c.name:match("Journeyman") or c.name:match("Expert")
-    check(tier ~= nil, c.name .. " must have a known tier")
-    equal(c.turnInCopper, expectedCoin[tier][c.favour], c.name .. " reported coin reward")
+  local tier = c.name:match("Apprentice") or c.name:match("Journeyman") or
+    c.name:match("Expert") or c.name:match("Artisan")
+  local coin = tier and expectedCoin[tier][c.favour]
+  check(coin ~= nil, c.name .. " must have a valid tier and Favour reward")
+  equal(c.turnInCopper, coin, c.name .. " standard coin reward")
+  if tier == "Artisan" then
+    artisanCount = artisanCount + 1
+    equal(c.favour, expectedArtisanFavour[c.id], c.name .. " standard Favour reward")
   end
 end
+equal(artisanCount, 8, "eight verified Artisan crates must be visible")
 local netTestCrate = {id=9001, name="Net payout test", favour=10, turnInCopper=500,
   bundles={{name="Test Material",qty=1}}}
 local netRate = MFO_Calculations.calculate(netTestCrate,
@@ -65,15 +62,13 @@ for _, crate in ipairs(MFO_DATA) do
   end
 end
 
-local textile, fabrics, unverified
+local textile, fabrics
 for _, c in ipairs(MFO_DATA) do
   if c.id == 248688 then textile = c end
   if c.id == 248705 then fabrics = c end
-  if c.name == 'Waylaid Crate: Artisan Ore' then unverified = c end
 end
 check(textile ~= nil and textile.bundles[1].qty == 20, "Journeyman Textiles must require 20 Wool Cloth")
 check(fabrics ~= nil and fabrics.favour == 20, "Journeyman Fabrics must reward 20 Favour")
-check(unverified ~= nil and unverified.favour == nil, "Artisan reward must remain unverified")
 
 local crate = {
   name = "Test Crate", id = 9001, favour = 10,
@@ -133,6 +128,7 @@ local unknownRate = MFO_Calculations.calculate(
   function(name) return nil end)
 equal(unknownRate, nil, "unresolved material IDs should remain unranked safely")
 
+local unverified = {id=9003, name="Unknown Reward", bundles={{name="Material A",qty=1}}}
 local noFavourRate, _, noFavourBundle = MFO_Calculations.calculate(
   unverified, function() return 100 end, function() return 0 end,
   function() return 100 end)
@@ -398,6 +394,11 @@ check(ahTab:find('Selected Unit Price: ',1,true)~=nil and
 check(ahTab:find('Quoted Unit Price: ',1,true)~=nil and
       ahTab:find('Final AH Total: ',1,true)~=nil,
   "final commodity confirmation must show quoted auction cost")
+check(ahTab:find("confirmCommodity(arg,arg2)",1,true)~=nil and
+      ahTab:find("confirmCommodity=function(unitPrice,total)",1,true)~=nil and
+      ahTab:find('pending={id=order.id,qty=order.qty,total=total,stage="commodity-confirm"}',1,true)~=nil and
+      ahTab:find("GetCommodityPrice",1,true)==nil,
+  "confirmation and the funds check must use the server quote from COMMODITY_PRICE_UPDATED")
 check(ahTab:find('chainBuy=self:GetChecked() and true or false',1,true)~=nil and
       ahTab:find('qtyInput:SetEnabled(not chainBuy)',1,true)~=nil and
       ahTab:find('  updatePreflightSummary()\n end)\n proceed=button',1,true)~=nil,
@@ -516,6 +517,16 @@ check(coreSource:find('money(price and price*item.qty)',1,true)~=nil,"Legacy sho
 
 -- Known crate IDs must avoid redundant item-name lookups during UI redraw.
 check(coreSource:find('if not crate.id then',1,true)~=nil,"Only crates without IDs should need name resolution")
+local materialMap = assert(coreSource:match("knownIDs = (%b{})"))
+local materialIDs = assert(loadstring("return " .. materialMap))()
+for _, crate in ipairs(MFO_DATA) do
+  for _, bundle in ipairs(crate.bundles) do
+    check(materialIDs[bundle.name] ~= nil, bundle.name .. " must resolve before the item cache loads")
+  end
+end
+equal(materialIDs["Copper Modulator"], 4363, "Copper Modulator ID")
+equal(materialIDs["Iron Strut"], 4387, "Iron Strut ID")
+equal(materialIDs["Gold Power Core"], 10558, "Gold Power Core ID")
 check(coreSource:find('if not resolve(crate.name) then missingIDs=missingIDs+1',1,true)~=nil,"Unresolved crates must still be counted")
 check(coreSource:find('elseif cp==nil then missingPrices=missingPrices+1 end',1,true)~=nil,"Known crates must still count missing prices")
 

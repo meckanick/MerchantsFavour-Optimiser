@@ -237,7 +237,7 @@ liveEvents:SetScript("OnEvent",function(_,event,arg,arg2)
  elseif event=="AUCTION_HOUSE_THROTTLED_MESSAGE_SENT" then
   if live.waiting then live.throttled=true end
  elseif event=="COMMODITY_PRICE_UPDATED" then
-  if commodityOrder and not awaitingPurchase and confirmCommodity then confirmCommodity() end
+  if commodityOrder and not awaitingPurchase and confirmCommodity then confirmCommodity(arg,arg2) end
  elseif event=="UI_ERROR_MESSAGE" then
   if purchaseUncertain then return end
   if not commodityOrder and not awaitingPurchase then return end
@@ -955,20 +955,17 @@ local function attach(parent)
   refreshOffers()
  end)
  confirm:Hide()
- confirmCommodity=function()
+ confirmCommodity=function(unitPrice,total)
   local order=commodityOrder
-  local api=C_AuctionHouse
-  if not order or not api then return end
-  local total=order.estimated
-  if type(api.GetCommodityPrice)=="function" then
-   local info=api.GetCommodityPrice(order.id)
-   if type(info)=="table" then total=info.totalPrice or total
-   elseif type(info)=="number" then total=info end
+  if not order then return end
+  if type(unitPrice)~="number" or not (unitPrice>0 and unitPrice<math.huge) or
+     type(total)~="number" or not (total>0 and total<math.huge) then
+   resetFailedPurchase("Commodity quote unavailable. Search again before buying.")
+   return
   end
   pending={id=order.id,qty=order.qty,total=total,stage="commodity-confirm"}
   local item=AH.Shopping()[order.id]
    local itemName=(item and item.name) or (type(GetItemInfo)=="function" and GetItemInfo(order.id)) or ("Item "..order.id)
-   local unitPrice=order.qty>0 and math.floor(total/order.qty+.5) or 0
    confirmText:SetText(itemName.."\nQuantity: "..order.qty.."\nQuoted Unit Price: "..gold(unitPrice).."\nFinal AH Total: "..gold(total))
   accept:SetText("Confirm Buy")
   confirm:Show()
@@ -1089,7 +1086,7 @@ local function attach(parent)
    live.message="Purchase Outcome Unknown. Verify Gold and Inventory, Then /reload."
    preflight:Hide();refreshOffers();return
   end
-  commodityOrder={id=selected,qty=qty,estimated=estimated}
+  commodityOrder={id=selected,qty=qty}
   purchaseElapsed=0
   api.StartCommoditiesPurchase(selected,qty)
   preflight:Hide()

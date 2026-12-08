@@ -68,9 +68,16 @@ equal(selected,"syndicator","effective source returned")
 local before=lookupCalls
 P.BankCount(101,native,"syndicator")
 equal(lookupCalls,before,"repeated lookup cached within same second")
+pending=true
+count,source=P.BankCount(101,native,"syndicator")
+equal(count,3,"newly pending data must bypass a same-second cache hit")
+equal(source,"native","pending data uses the native source")
+pending=false
+P.BankCount(101,native,"syndicator")
+equal(lookupCalls,before+1,"ready data must be looked up again after pending")
 now=now+1
 P.BankCount(101,native,"syndicator")
-equal(lookupCalls,before+1,"lookup cache expires next second")
+equal(lookupCalls,before+2,"lookup cache expires next second")
 
 P.ResetCache()
 count,source=P.BankCount(102,native,"syndicator")

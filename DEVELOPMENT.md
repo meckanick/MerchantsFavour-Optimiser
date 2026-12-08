@@ -35,12 +35,16 @@ MFO is a standalone World of Warcraft Forever addon. Its core systems are:
 9. Verify window layout, tooltips, status indicators and coin icons at normal UI scale.
 10. Confirm no Lua errors and that GitHub Actions validation and ZIP packaging pass.
 
-## v0.1.179 optional Syndicator in-game validation
+## v0.1.179 compatibility audit
 
-Syndicator's v288 public API (`IsReady`, `IsBagEventPending`,
-`GetCurrentCharacter`, `GetInventoryInfoByItemID`) and `16001` TOC were
-inspected directly from the Forever-compatible archive. A current v289
-installation and actual in-game results have **not** yet been verified.
+- Blizzard's [Forever hotfixes through 7 December 2026](https://worldofwarcraft.blizzard.com/en-us/news/24315281/wow-forever-hotfixes-december-7-2026) record dungeon crate drops being restored on 9 November and obsolete sealed turn-ins being accepted on 17 November. Neither entry changes the unfilled crate IDs or bundle quantities used by MFO.
+- Compared all 30 unfilled crate IDs, names and bundle quantities with [ForeverDB client tooltips](https://foreverdb.net/item/248707-waylaid-crate-journeyman-parts) from 1.60.1.71309. Checked all 96 material IDs against the same item database. Cross-checked standard Favour and coin payouts per unfilled crate with [Azebott's crate data](https://www.azebott.com/waylaid-crates) and the [sealed crate currency rewards](https://www.wowhead.com/forever/currency=3402/merchants-favor). Estimates use standard turn-ins.
+- Reviewed Auction House search and purchase APIs and container/item APIs against [the 1.60.1.71309 client UI export](https://github.com/Gethe/wow-ui-source/tree/e52e9b10ac9a55e7e3a7956f407da0872bf8a922/Interface/AddOns). The final commodity confirmation uses the unit price and total carried by `COMMODITY_PRICE_UPDATED`.
+- Inspected the [Syndicator 294 archive](https://www.curseforge.com/wow/addons/syndicator/files/9950257), its Forever `16001` manifest entry and its public `IsReady`, `IsBagEventPending`, `GetCurrentCharacter` and `GetInventoryInfoByItemID` APIs. The archive still exposes the current character and bank quantities used by MFO.
+
+### In-game validation
+
+Run the existing checklist above on the Forever client. Include a commodity quote that changes from the original listing and verify the displayed unit price and total before confirming. Fill and turn in one raw-material and one crafted Artisan crate to confirm the standard 20 and 40 Favour rewards.
 
 1. **Without Syndicator:** open MFO. It must default to **Bank: Native**;
    switching to **Bank: Syndicator** must not cause Lua errors and should use

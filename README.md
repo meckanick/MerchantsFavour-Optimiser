@@ -11,7 +11,7 @@ MFO helps answer three questions: **Which crate offers the best value? How can I
 
 ## Features
 
-- **Crate cost comparison:** compares supported crate prices, material bundle costs, Favour rewards and estimated net cost per Favour. Currently displays 22 verified crate entries; eight additional unverified Artisan entries remain hidden.
+- **Crate cost comparison:** compares supported crate prices, material bundle costs, Favour rewards and estimated net cost per Favour. Includes all 30 standard Waylaid Crates, including Artisan.
 - **Favour Planner:** enter a target Favour amount to generate a cost-conscious crate plan, allowing overfill where it is cheaper. Planned shopping items can be sent directly to MFO Shop.
 - **Built-in Auction House scanner:** searches supported crates and materials, saves market prices and scan timestamps, and provides live scan progress and missing-price details.
 - **MFO Shop:** a dedicated, themed Auction House shopping panel with saved item quantities, live listings, purchase controls, remaining cost, and a final purchase confirmation.
@@ -65,7 +65,7 @@ Estimated total cost = crate purchase price + selected material bundle cost
 Net cost per Favour = (estimated total cost - reported turn-in coin reward) / Favour reward
 ```
 
-When **Use Owned** is enabled, items already owned can reduce the estimated purchase quantity and cost. Turn-in coin rewards are beta-reported and not fully verified for all crates; MFO avoids presenting an unverified net rate as certain. Missing prices or item IDs can also prevent an estimate.
+When **Use Owned** is enabled, items already owned can reduce the estimated purchase quantity and cost. Net estimates use the standard sealed-crate turn-in coin reward. Missing prices or item IDs can also prevent an estimate.
 
 ## Commands and controls
 

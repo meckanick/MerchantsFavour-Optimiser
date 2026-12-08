@@ -1,7 +1,7 @@
 # Merchant's Favour Optimiser (MFO)
 
 [![Build and validation](https://github.com/meckanick/MerchantsFavour-Optimiser/actions/workflows/addon-build.yml/badge.svg?branch=main)](https://github.com/meckanick/MerchantsFavour-Optimiser/actions/workflows/addon-build.yml)
-[![Latest release](https://img.shields.io/github/v/release/meckanick/MerchantsFavour-Optimiser?display_name=tag&label=release)](https://github.com/meckanick/MerchantsFavour-Optimiser/releases)
+[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436)](https://www.curseforge.com/wow/addons/merchants-favour-optimiser)
 
 **Merchant's Favour Optimiser** is a standalone World of Warcraft Forever addon for comparing the cost of Waylaid Supply crates, planning Favour targets, and shopping for crates and materials directly through its own Auction House interface.
 
@@ -18,7 +18,7 @@ MFO helps answer three questions: **Which crate offers the best value? How can I
 - **Shopping progress:** an in-header bar displays progress as quantities available in bags/bank, confirmed purchases tracked by MFO, and quantities still to buy. Purchased items may still need collecting from the mailbox.
 - **Crate readiness:** compact indicators and readable tooltips show whether a planned crate is in your bags, needs bank stock, or lacks materials. Shared material quantities are allocated once across the saved crate plan. Readiness is **not** proof a crate has been filled or handed in.
 - **Owned stock support:** optionally reduce shopping costs using items in your bags and a cached bank snapshot. Crate readiness uses physical stock independently of the price-estimate toggle.
-- **Optional Syndicator bank source (v0.1.179 development):** select Native or Syndicator for current-character bank counts. Syndicator is not required; unavailable or unsuitable results fall back to MFO's native cached bank snapshot. Other characters, mail, auctions, guild and warband stock are never treated as available to fill crates.
+- **Optional Syndicator bank source (since v0.1.179):** select Native or Syndicator for current-character bank counts. Syndicator is not required; unavailable or unsuitable results fall back to MFO's native cached bank snapshot. Other characters, mail, auctions, guild and warband stock are never treated as available to fill crates.
 - **Realm and faction separation:** saved prices, scan dates and shopping lists are separated by WoW Forever realm and faction.
 - **Interface conveniences:** minimap launcher, `/mfo` and `/mfo shop` commands, one-click refresh, item hover details, WoW coin icons and themed buttons.
 
@@ -28,13 +28,13 @@ See [CHANGELOG.md](CHANGELOG.md) for version-by-version release changes.
 
 - World of Warcraft Forever with compatible Auction House APIs.
 - No additional addon is required for MFO's scanning, price history or shopping list.
-- Syndicator is **optional** for bank inventory reads. This development integration was inspected against Syndicator v288's public API and WoW Forever interface `16001`; test current Syndicator builds in-game before relying on them.
+- Syndicator is **optional** for bank inventory reads. MFO uses Syndicator's public v288-compatible API, inspected against Syndicator 294 for WoW Forever interface `16001`. This was not verified in-game.
 
 Prices are estimates based on saved scans and available listings. Auction House stock and buyout prices can change between scanning and purchasing.
 
 ## Installation
 
-1. Download the ZIP from a [successful GitHub Actions build](https://github.com/meckanick/MerchantsFavour-Optimiser/actions) or a published [release](https://github.com/meckanick/MerchantsFavour-Optimiser/releases).
+1. Download the latest WoW Forever release ZIP from [CurseForge](https://www.curseforge.com/wow/addons/merchants-favour-optimiser).
 2. Extract the `MerchantsFavourOptimiser` folder into `World of Warcraft/Interface/AddOns/` (use your WoW Forever installation's actual path).
 3. Confirm that `MerchantsFavourOptimiser.toc` sits directly inside that folder, not inside an extra nested folder.
 4. Enable **Merchant's Favour Optimiser** from the in-game AddOns menu.
@@ -108,7 +108,7 @@ Source lives in `MerchantsFavourOptimiser/`. The addon is written for the WoW Fo
 | `AHShopping.lua` | MFO Shop, purchasing UI, tooltips and progress display |
 | `tests/mfo-regression.lua` | Automated regression tests |
 
-Development takes place on `development`. Tested changes are merged to `main` before release. The [GitHub Actions workflow](https://github.com/meckanick/MerchantsFavour-Optimiser/actions) checks Lua 5.1 syntax, regression tests (including optional Syndicator API mocks), addon structure and ZIP packaging. See [AGENTS.md](AGENTS.md) and [DEVELOPMENT.md](DEVELOPMENT.md).
+Development takes place on `development`. Tested changes are merged to `main` before release. The [GitHub Actions workflow](https://github.com/meckanick/MerchantsFavour-Optimiser/actions) checks Lua 5.1 syntax, regression tests (including optional Syndicator API mocks), addon structure and ZIP packaging, and produces test ZIPs. See [AGENTS.md](AGENTS.md) and [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## License and attribution
 
